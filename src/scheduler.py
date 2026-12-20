@@ -1,5 +1,5 @@
 from itertools import combinations, product
-from src.rules import is_available
+from src.rules import is_available, check_shift_limits
 
 
 def generate_schedules(config):
@@ -39,4 +39,7 @@ def generate_schedules(config):
         options_by_day.append(daily_options)
 
     for schedule in product(*options_by_day):
-        yield dict(zip(days, schedule))
+        result = dict(zip(days, schedule))
+
+        if check_shift_limits(result, doctors):
+            yield result

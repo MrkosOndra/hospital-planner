@@ -3,11 +3,13 @@
         {
             "id": 1,
             "name": "Adam",
-            "unavailable_days": ["Monday"]
+            "unavailable_days": ["Monday"],
+            "min_shifts": 1
         },
         {
             "id": 2,
-            "name": "Barbora"
+            "name": "Barbora",
+            "max_shifts": 1
         },
         {
             "id": 3,

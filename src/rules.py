@@ -1,3 +1,6 @@
+from collections import Counter
+
+
 def is_available(doctor, day, shift):
     unavailable_days = doctor.get("unavailable_days", [])
     allowed_shifts = doctor.get("allowed_shifts", ["day", "night"])
@@ -7,5 +10,27 @@ def is_available(doctor, day, shift):
 
     if shift not in allowed_shifts:
         return False
+
+    return True
+
+
+def check_shift_limits(schedule, doctors):
+    counts = Counter()
+
+    for shifts in schedule.values():
+        for shift in shifts.values():
+            counts.update(shift)
+
+    for doctor in doctors:
+        doctor_id = doctor["id"]
+
+        minimum = doctor.get("min_shifts", 0)
+        maximum = doctor.get("max_shifts")
+
+        if counts[doctor_id] < minimum:
+            return False
+
+        if maximum is not None and counts[doctor_id] > maximum:
+            return False
 
     return True
