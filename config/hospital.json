@@ -1,0 +1,20 @@
+{
+    "doctors": [
+        {
+            "id": 1,
+            "name": "Adam"
+        },
+        {
+            "id": 2,
+            "name": "Barbora"
+        }
+    ],
+    "days": [
+        "Monday",
+        "Tuesday"
+    ],
+    "shifts": {
+        "day": 1,
+        "night": 1
+    }
+}
