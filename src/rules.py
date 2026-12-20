@@ -34,3 +34,15 @@ def check_shift_limits(schedule, doctors):
             return False
 
     return True
+
+
+def check_rest_periods(schedule, days):
+    for previous_day, current_day in zip(days, days[1:]):
+        previous_night = schedule[previous_day]["night"]
+        current_day_shift = schedule[current_day]["day"]
+
+        for doctor_id in previous_night:
+            if doctor_id in current_day_shift:
+                return False
+
+    return True

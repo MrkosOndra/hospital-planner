@@ -2,19 +2,11 @@
     "doctors": [
         {
             "id": 1,
-            "name": "Adam",
-            "unavailable_days": ["Monday"],
-            "min_shifts": 1
+            "name": "Adam"
         },
         {
             "id": 2,
-            "name": "Barbora",
-            "max_shifts": 1
-        },
-        {
-            "id": 3,
-            "name": "Cyril",
-            "allowed_shifts": ["night"]
+            "name": "Barbora"
         }
     ],
     "days": [
@@ -24,5 +16,8 @@
     "shifts": {
         "day": 1,
         "night": 1
+    },
+    "rules": {
+        "no_day_after_night": false
     }
 }

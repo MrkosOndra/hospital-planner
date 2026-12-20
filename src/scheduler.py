@@ -1,10 +1,15 @@
 from itertools import combinations, product
-from src.rules import is_available, check_shift_limits
+from src.rules import (
+    is_available,
+    check_shift_limits,
+    check_rest_periods
+)
 
 
 def generate_schedules(config):
     doctors = config["doctors"]
     days = config["days"]
+    rules = config.get("rules", {})
 
     day_count = config["shifts"]["day"]
     night_count = config["shifts"]["night"]
@@ -41,5 +46,11 @@ def generate_schedules(config):
     for schedule in product(*options_by_day):
         result = dict(zip(days, schedule))
 
-        if check_shift_limits(result, doctors):
-            yield result
+        if not check_shift_limits(result, doctors):
+            continue
+
+        if rules.get("no_day_after_night", False):
+            if not check_rest_periods(result, days):
+                continue
+
+        yield result
