@@ -2,11 +2,17 @@
     "doctors": [
         {
             "id": 1,
-            "name": "Adam"
+            "name": "Adam",
+            "unavailable_days": ["Monday"]
         },
         {
             "id": 2,
             "name": "Barbora"
+        },
+        {
+            "id": 3,
+            "name": "Cyril",
+            "allowed_shifts": ["night"]
         }
     ],
     "days": [

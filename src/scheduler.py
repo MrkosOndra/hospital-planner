@@ -1,24 +1,42 @@
 from itertools import combinations, product
+from src.rules import is_available
 
 
 def generate_schedules(config):
-    doctors = [doctor["id"] for doctor in config["doctors"]]
+    doctors = config["doctors"]
     days = config["days"]
 
     day_count = config["shifts"]["day"]
     night_count = config["shifts"]["night"]
 
-    daily_options = []
+    options_by_day = []
 
-    for day_shift in combinations(doctors, day_count):
-        remaining = [doctor for doctor in doctors
-                     if doctor not in day_shift]
+    for day in days:
+        daily_options = []
 
-        for night_shift in combinations(remaining, night_count):
-            daily_options.append({
-                "day": day_shift,
-                "night": night_shift
-            })
+        day_doctors = [
+            doctor["id"] for doctor in doctors
+            if is_available(doctor, day, "day")
+        ]
 
-    for schedule in product(daily_options, repeat=len(days)):
+        night_doctors = [
+            doctor["id"] for doctor in doctors
+            if is_available(doctor, day, "night")
+        ]
+
+        for day_shift in combinations(day_doctors, day_count):
+            remaining = [
+                doctor for doctor in night_doctors
+                if doctor not in day_shift
+            ]
+
+            for night_shift in combinations(remaining, night_count):
+                daily_options.append({
+                    "day": day_shift,
+                    "night": night_shift
+                })
+
+        options_by_day.append(daily_options)
+
+    for schedule in product(*options_by_day):
         yield dict(zip(days, schedule))
