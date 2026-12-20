@@ -2,22 +2,41 @@
     "doctors": [
         {
             "id": 1,
-            "name": "Adam"
+            "name": "Adam",
+            "qualifications": ["surgery", "intensive_care"]
         },
         {
             "id": 2,
-            "name": "Barbora"
+            "name": "Barbora",
+            "qualifications": ["surgery"]
+        },
+        {
+            "id": 3,
+            "name": "Cyril",
+            "qualifications": []
+        },
+        {
+            "id": 4,
+            "name": "David",
+            "qualifications": ["anesthesiology"]
         }
     ],
     "days": [
-        "Monday",
-        "Tuesday"
+        "Monday"
     ],
     "shifts": {
-        "day": 1,
-        "night": 1
+        "day": 2,
+        "night": 2
     },
     "rules": {
-        "no_day_after_night": false
+        "no_day_after_night": true,
+        "required_qualifications": {
+            "day": {
+                "surgery": 1
+            },
+            "night": {
+                "surgery": 1
+            }
+        }
     }
 }

@@ -46,3 +46,17 @@ def check_rest_periods(schedule, days):
                 return False
 
     return True
+
+def check_qualifications(shift, doctors, requirements):
+    for qualification, minimum in requirements.items():
+        count = 0
+
+        for doctor in doctors:
+            if doctor["id"] in shift:
+                if qualification in doctor.get("qualifications", []):
+                    count += 1
+
+        if count < minimum:
+            return False
+
+    return True

@@ -2,7 +2,8 @@ from itertools import combinations, product
 from src.rules import (
     is_available,
     check_shift_limits,
-    check_rest_periods
+    check_rest_periods,
+    check_qualifications
 )
 
 
@@ -13,6 +14,8 @@ def generate_schedules(config):
 
     day_count = config["shifts"]["day"]
     night_count = config["shifts"]["night"]
+
+    qualifications = rules.get("required_qualifications", {})
 
     options_by_day = []
 
@@ -30,12 +33,24 @@ def generate_schedules(config):
         ]
 
         for day_shift in combinations(day_doctors, day_count):
+
+            if not check_qualifications(
+                day_shift, doctors, qualifications.get("day", {})
+            ):
+                continue
+
             remaining = [
                 doctor for doctor in night_doctors
                 if doctor not in day_shift
             ]
 
             for night_shift in combinations(remaining, night_count):
+
+                if not check_qualifications(
+                    night_shift, doctors, qualifications.get("night", {})
+                ):
+                    continue
+
                 daily_options.append({
                     "day": day_shift,
                     "night": night_shift
