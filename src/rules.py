@@ -60,3 +60,18 @@ def check_qualifications(shift, doctors, requirements):
             return False
 
     return True
+
+def check_relationships(shift, rules):
+    for first, second in rules.get("forbidden_pairs", []):
+        if first in shift and second in shift:
+            return False
+
+    for requirement in rules.get("required_partners", []):
+        doctor_id = requirement["doctor_id"]
+        partners = requirement["any_of"]
+
+        if doctor_id in shift:
+            if not any(partner in shift for partner in partners):
+                return False
+
+    return True

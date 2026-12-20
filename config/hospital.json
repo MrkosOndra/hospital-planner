@@ -2,23 +2,19 @@
     "doctors": [
         {
             "id": 1,
-            "name": "Adam",
-            "qualifications": ["surgery", "intensive_care"]
+            "name": "Adam"
         },
         {
             "id": 2,
-            "name": "Barbora",
-            "qualifications": ["surgery"]
+            "name": "Barbora"
         },
         {
             "id": 3,
-            "name": "Cyril",
-            "qualifications": []
+            "name": "Cyril"
         },
         {
             "id": 4,
-            "name": "David",
-            "qualifications": ["anesthesiology"]
+            "name": "David"
         }
     ],
     "days": [
@@ -29,14 +25,14 @@
         "night": 2
     },
     "rules": {
-        "no_day_after_night": true,
-        "required_qualifications": {
-            "day": {
-                "surgery": 1
-            },
-            "night": {
-                "surgery": 1
+        "forbidden_pairs": [
+            [1, 2]
+        ],
+        "required_partners": [
+            {
+                "doctor_id": 4,
+                "any_of": [1, 3]
             }
-        }
+        ]
     }
 }

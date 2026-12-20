@@ -3,7 +3,8 @@ from src.rules import (
     is_available,
     check_shift_limits,
     check_rest_periods,
-    check_qualifications
+    check_qualifications,
+    check_relationships
 )
 
 
@@ -39,6 +40,9 @@ def generate_schedules(config):
             ):
                 continue
 
+            if not check_relationships(day_shift, rules):
+                continue
+
             remaining = [
                 doctor for doctor in night_doctors
                 if doctor not in day_shift
@@ -49,6 +53,9 @@ def generate_schedules(config):
                 if not check_qualifications(
                     night_shift, doctors, qualifications.get("night", {})
                 ):
+                    continue
+
+                if not check_relationships(night_shift, rules):
                     continue
 
                 daily_options.append({
