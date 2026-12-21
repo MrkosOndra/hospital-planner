@@ -4,7 +4,8 @@ from src.rules import (
     check_shift_limits,
     check_rest_periods,
     check_qualifications,
-    check_relationships
+    check_relationships,
+    check_consecutive_shifts
 )
 
 
@@ -74,5 +75,8 @@ def generate_schedules(config):
         if rules.get("no_day_after_night", False):
             if not check_rest_periods(result, days):
                 continue
+
+        if not check_consecutive_shifts(result, doctors, days):
+            continue
 
         yield result

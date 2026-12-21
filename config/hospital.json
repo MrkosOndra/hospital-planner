@@ -2,37 +2,25 @@
     "doctors": [
         {
             "id": 1,
-            "name": "Adam"
+            "name": "Adam",
+            "max_consecutive_days": 1
         },
         {
             "id": 2,
-            "name": "Barbora"
+            "name": "Barbora",
+            "max_consecutive_nights": 1
         },
         {
             "id": 3,
             "name": "Cyril"
-        },
-        {
-            "id": 4,
-            "name": "David"
         }
     ],
     "days": [
-        "Monday"
+        "Monday",
+        "Tuesday"
     ],
     "shifts": {
-        "day": 2,
-        "night": 2
-    },
-    "rules": {
-        "forbidden_pairs": [
-            [1, 2]
-        ],
-        "required_partners": [
-            {
-                "doctor_id": 4,
-                "any_of": [1, 3]
-            }
-        ]
+        "day": 1,
+        "night": 1
     }
 }

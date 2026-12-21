@@ -75,3 +75,34 @@ def check_relationships(shift, rules):
                 return False
 
     return True
+
+def check_consecutive_shifts(schedule, doctors, days):
+    for doctor in doctors:
+        doctor_id = doctor["id"]
+
+        max_days = doctor.get("max_consecutive_days")
+        max_nights = doctor.get("max_consecutive_nights")
+
+        work_streak = 0
+        night_streak = 0
+
+        for day in days:
+            shifts = schedule[day]
+
+            if doctor_id in shifts["day"] or doctor_id in shifts["night"]:
+                work_streak += 1
+            else:
+                work_streak = 0
+
+            if doctor_id in shifts["night"]:
+                night_streak += 1
+            else:
+                night_streak = 0
+
+            if max_days is not None and work_streak > max_days:
+                return False
+
+            if max_nights is not None and night_streak > max_nights:
+                return False
+
+    return True
