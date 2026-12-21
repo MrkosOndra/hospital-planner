@@ -2,32 +2,27 @@
     "doctors": [
         {
             "id": 1,
-            "name": "Adam"
+            "name": "Adam",
+            "weekly_limits": {
+                "day": {
+                    "min": 1
+                }
+            }
         },
         {
             "id": 2,
-            "name": "Barbora"
-        },
-        {
-            "id": 3,
-            "name": "Cyril"
+            "name": "Barbora",
+            "weekly_limits": {
+                "night": {
+                    "max": 1
+                }
+            }
         }
     ],
-    "start_date": "2027-01-08",
+    "start_date": "2027-01-10",
     "number_of_days": 2,
     "shifts": {
-        "day": 2,
+        "day": 1,
         "night": 1
-    },
-    "rules": {
-        "pair_allowed_weekdays": [
-            {
-                "pair": [1, 2],
-                "allowed_weekdays": [
-                    "Saturday",
-                    "Sunday"
-                ]
-            }
-        ]
     }
 }

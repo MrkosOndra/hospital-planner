@@ -6,7 +6,8 @@ from src.rules import (
     check_rest_periods,
     check_qualifications,
     check_relationships,
-    check_consecutive_shifts
+    check_consecutive_shifts,
+    check_weekly_limits
 )
 
 
@@ -77,6 +78,9 @@ def generate_schedules(config):
                 continue
 
         if not check_consecutive_shifts(result, doctors, days):
+            continue
+
+        if not check_weekly_limits(result, doctors, days):
             continue
 
         yield result

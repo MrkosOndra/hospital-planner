@@ -38,3 +38,8 @@ def is_in_period(day, period):
     end = date.fromisoformat(period["to"])
 
     return start <= current <= end
+
+def get_week_key(day):
+    year, week, weekday = date.fromisoformat(day).isocalendar()
+
+    return year, week

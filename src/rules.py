@@ -1,6 +1,9 @@
 from collections import Counter
-from src.calendar_utils import get_weekday, is_in_period
-
+from src.calendar_utils import (
+    get_weekday,
+    is_in_period,
+    get_week_key
+)
 def is_available(doctor, day, shift):
     unavailable_days = doctor.get("unavailable_days", [])
     unavailable_dates = doctor.get("unavailable_dates", [])
@@ -131,5 +134,47 @@ def check_consecutive_shifts(schedule, doctors, days):
 
             if max_nights is not None and night_streak > max_nights:
                 return False
+
+    return True
+
+def check_weekly_limits(schedule, doctors, days):
+    if not any(doctor.get("weekly_limits") for doctor in doctors):
+        return True
+
+    weeks = {}
+
+    for day in days:
+        week = get_week_key(day)
+        weeks.setdefault(week, []).append(day)
+
+    for doctor in doctors:
+        limits = doctor.get("weekly_limits", {})
+
+        if not limits:
+            continue
+
+        for week_days in weeks.values():
+            counts = {
+                "day": 0,
+                "night": 0,
+                "total": 0
+            }
+
+            for day in week_days:
+                for shift in ["day", "night"]:
+                    if doctor["id"] in schedule[day][shift]:
+                        counts[shift] += 1
+                        counts["total"] += 1
+
+            for shift, limit in limits.items():
+                minimum = limit.get("min", 0)
+                maximum = limit.get("max")
+
+                if counts[shift] < minimum:
+                    return False
+
+                if maximum is not None:
+                    if counts[shift] > maximum:
+                        return False
 
     return True
