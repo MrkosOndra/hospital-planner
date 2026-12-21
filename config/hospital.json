@@ -3,22 +3,20 @@
         {
             "id": 1,
             "name": "Adam",
-            "max_consecutive_days": 1
+            "unavailable_days": ["Monday"]
         },
         {
             "id": 2,
             "name": "Barbora",
-            "max_consecutive_nights": 1
+            "unavailable_dates": ["2026-12-22"]
         },
         {
             "id": 3,
             "name": "Cyril"
         }
     ],
-    "days": [
-        "Monday",
-        "Tuesday"
-    ],
+    "start_date": "2026-12-21",
+    "number_of_days": 2,
     "shifts": {
         "day": 1,
         "night": 1
