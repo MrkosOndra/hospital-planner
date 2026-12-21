@@ -41,7 +41,7 @@ def generate_schedules(config):
             ):
                 continue
 
-            if not check_relationships(day_shift, rules):
+            if not check_relationships(day_shift, rules, day):
                 continue
 
             remaining = [
@@ -56,7 +56,7 @@ def generate_schedules(config):
                 ):
                     continue
 
-                if not check_relationships(night_shift, rules):
+                if not check_relationships(night_shift, rules,day):
                     continue
 
                 daily_options.append({

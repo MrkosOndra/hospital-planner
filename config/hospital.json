@@ -2,26 +2,32 @@
     "doctors": [
         {
             "id": 1,
-            "name": "Adam",
-            "unavailable_days": ["Monday"],
-            "weekday_exceptions": ["2027-01-25"]
+            "name": "Adam"
         },
         {
             "id": 2,
-            "name": "Cyril",
-            "shift_periods": [
-                {
-                    "from": "2027-01-18",
-                    "to": "2027-01-25",
-                    "allowed_shifts": ["day"]
-                }
-            ]
+            "name": "Barbora"
+        },
+        {
+            "id": 3,
+            "name": "Cyril"
         }
     ],
-    "start_date": "2027-01-25",
+    "start_date": "2027-01-08",
     "number_of_days": 2,
     "shifts": {
-        "day": 1,
+        "day": 2,
         "night": 1
+    },
+    "rules": {
+        "pair_allowed_weekdays": [
+            {
+                "pair": [1, 2],
+                "allowed_weekdays": [
+                    "Saturday",
+                    "Sunday"
+                ]
+            }
+        ]
     }
 }

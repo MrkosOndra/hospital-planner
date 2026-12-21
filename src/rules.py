@@ -78,7 +78,7 @@ def check_qualifications(shift, doctors, requirements):
 
     return True
 
-def check_relationships(shift, rules):
+def check_relationships(shift, rules, day=None):
     for first, second in rules.get("forbidden_pairs", []):
         if first in shift and second in shift:
             return False
@@ -89,6 +89,16 @@ def check_relationships(shift, rules):
 
         if doctor_id in shift:
             if not any(partner in shift for partner in partners):
+                return False
+
+    for requirement in rules.get("pair_allowed_weekdays", []):
+        first, second = requirement["pair"]
+
+        if first in shift and second in shift:
+            if day is None:
+                raise ValueError("Missing day for relationship rule")
+
+            if get_weekday(day) not in requirement["allowed_weekdays"]:
                 return False
 
     return True
