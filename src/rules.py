@@ -1,10 +1,10 @@
 from collections import Counter
-from src.calendar_utils import get_weekday
-
+from src.calendar_utils import get_weekday, is_in_period
 
 def is_available(doctor, day, shift):
     unavailable_days = doctor.get("unavailable_days", [])
     unavailable_dates = doctor.get("unavailable_dates", [])
+    unavailable_periods = doctor.get("unavailable_periods", [])
     allowed_shifts = doctor.get("allowed_shifts", ["day", "night"])
 
     if get_weekday(day) in unavailable_days:
@@ -12,6 +12,10 @@ def is_available(doctor, day, shift):
 
     if day in unavailable_dates:
         return False
+
+    for period in unavailable_periods:
+        if is_in_period(day, period):
+            return False
 
     if shift not in allowed_shifts:
         return False

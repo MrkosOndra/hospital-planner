@@ -1,4 +1,5 @@
 from itertools import combinations, product
+from src.config import get_shift_counts
 from src.rules import (
     is_available,
     check_shift_limits,
@@ -14,15 +15,14 @@ def generate_schedules(config):
     days = config["days"]
     rules = config.get("rules", {})
 
-    day_count = config["shifts"]["day"]
-    night_count = config["shifts"]["night"]
-
     qualifications = rules.get("required_qualifications", {})
 
     options_by_day = []
 
     for day in days:
         daily_options = []
+
+        day_count, night_count = get_shift_counts(config, day)
 
         day_doctors = [
             doctor["id"] for doctor in doctors

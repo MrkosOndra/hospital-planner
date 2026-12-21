@@ -31,3 +31,10 @@ def get_weekday(day):
     current = date.fromisoformat(day)
 
     return WEEKDAYS[current.weekday()]
+
+def is_in_period(day, period):
+    current = date.fromisoformat(day)
+    start = date.fromisoformat(period["from"])
+    end = date.fromisoformat(period["to"])
+
+    return start <= current <= end

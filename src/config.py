@@ -1,6 +1,6 @@
 import json
 
-from src.calendar_utils import generate_days
+from src.calendar_utils import generate_days, get_weekday
 
 
 def load_config(path):
@@ -14,3 +14,16 @@ def load_config(path):
         )
 
     return config
+
+
+def get_shift_counts(config, day):
+    default = config["shifts"]
+
+    override = config.get("shifts_by_weekday", {}).get(
+        get_weekday(day), {}
+    )
+
+    day_count = override.get("day", default["day"])
+    night_count = override.get("night", default["night"])
+
+    return day_count, night_count
