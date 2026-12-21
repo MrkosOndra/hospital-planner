@@ -7,7 +7,10 @@ def is_available(doctor, day, shift):
     unavailable_periods = doctor.get("unavailable_periods", [])
     allowed_shifts = doctor.get("allowed_shifts", ["day", "night"])
 
-    if get_weekday(day) in unavailable_days:
+    exceptions = doctor.get("weekday_exceptions", [])
+    shift_periods = doctor.get("shift_periods", [])
+
+    if get_weekday(day) in unavailable_days and day not in exceptions:
         return False
 
     if day in unavailable_dates:
@@ -19,6 +22,11 @@ def is_available(doctor, day, shift):
 
     if shift not in allowed_shifts:
         return False
+
+    for period in shift_periods:
+        if is_in_period(day, period):
+            if shift not in period["allowed_shifts"]:
+                return False
 
     return True
 

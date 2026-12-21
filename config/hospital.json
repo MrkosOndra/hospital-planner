@@ -3,34 +3,25 @@
         {
             "id": 1,
             "name": "Adam",
-            "unavailable_periods": [
-                {
-                    "from": "2027-01-09",
-                    "to": "2027-01-10"
-                }
-            ]
+            "unavailable_days": ["Monday"],
+            "weekday_exceptions": ["2027-01-25"]
         },
         {
             "id": 2,
-            "name": "Barbora"
-        },
-        {
-            "id": 3,
-            "name": "Cyril"
+            "name": "Cyril",
+            "shift_periods": [
+                {
+                    "from": "2027-01-18",
+                    "to": "2027-01-25",
+                    "allowed_shifts": ["day"]
+                }
+            ]
         }
     ],
-    "start_date": "2027-01-08",
-    "number_of_days": 3,
+    "start_date": "2027-01-25",
+    "number_of_days": 2,
     "shifts": {
-        "day": 2,
+        "day": 1,
         "night": 1
-    },
-    "shifts_by_weekday": {
-        "Saturday": {
-            "day": 1
-        },
-        "Sunday": {
-            "day": 1
-        }
     }
 }
