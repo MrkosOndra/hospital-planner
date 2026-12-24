@@ -1,5 +1,5 @@
 from src.config import load_config
-from src.scheduler import generate_schedules
+from src.parallel import generate_parallel_schedules
 from src.preferences import calculate_preference_score
 
 
@@ -15,7 +15,9 @@ def main():
     best_score = None
     best_schedule = None
 
-    for schedule in generate_schedules(config):
+    for schedule in generate_parallel_schedules(
+        config, config.get("processes", 2)
+    ):
         count += 1
 
         score = calculate_preference_score(

@@ -1,0 +1,84 @@
+import multiprocessing
+from queue import Empty
+
+from src.scheduler import build_daily_options, search_schedules
+from src.worker import run_worker
+
+
+def generate_parallel_schedules(config, process_count=2):
+    if process_count < 1:
+        raise ValueError("Process count must be at least 1")
+
+    options = build_daily_options(config)
+
+    if not options:
+        yield from search_schedules(config, options)
+        return
+
+    if any(not day_options for day_options in options):
+        return
+
+    context = multiprocessing.get_context("spawn")
+    result_queue = context.Queue(maxsize=100)
+
+    worker_count = min(process_count, len(options[0]))
+
+    workers = []
+    completed = False
+
+    try:
+        for index in range(worker_count):
+            branches = options[0][index::worker_count]
+
+            process = context.Process(
+                target=run_worker,
+                args=(
+                    index + 1,
+                    config,
+                    options,
+                    branches,
+                    result_queue
+                )
+            )
+
+            process.start()
+            workers.append(process)
+
+        finished = 0
+
+        while finished < worker_count:
+            try:
+                message, worker_id, data = result_queue.get(
+                    timeout=0.5
+                )
+            except Empty:
+                for process in workers:
+                    if process.exitcode not in (None, 0):
+                        raise RuntimeError("Worker process crashed")
+
+                continue
+
+            if message == "started":
+                print(f"Worker {worker_id} started (PID: {data})")
+
+            elif message == "result":
+                yield data
+
+            elif message == "done":
+                finished += 1
+
+            elif message == "error":
+                raise RuntimeError(f"Worker {worker_id}: {data}")
+
+        completed = True
+
+    finally:
+        for process in workers:
+            if not completed and process.is_alive():
+                process.terminate()
+
+        for process in workers:
+            process.join()
+
+        result_queue.close()
+        result_queue.join_thread()
