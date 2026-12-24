@@ -92,7 +92,12 @@ def check_schedule(config, schedule, days, complete):
     return True
 
 
-def search_schedules(config, options_by_day, index=0, schedule=None):
+def search_schedules(
+    config, options_by_day, index=0, schedule=None, control=None
+):
+    if control is not None and not control.checkpoint():
+        return
+
     if schedule is None:
         schedule = {}
 
@@ -112,10 +117,17 @@ def search_schedules(config, options_by_day, index=0, schedule=None):
     day = days[index]
 
     for option in options_by_day[index]:
+        if control is not None and not control.checkpoint():
+            break
+
         schedule[day] = option
 
         yield from search_schedules(
-            config, options_by_day, index + 1, schedule
+            config,
+            options_by_day,
+            index + 1,
+            schedule,
+            control
         )
 
         del schedule[day]

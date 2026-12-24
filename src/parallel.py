@@ -3,16 +3,30 @@ from queue import Empty
 
 from src.scheduler import build_daily_options, search_schedules
 from src.worker import run_worker
+from src.control import SearchControl
 
 
-def generate_parallel_schedules(config, process_count=2):
+def generate_parallel_schedules(
+    config, process_count=2, control=None
+):
     if process_count < 1:
         raise ValueError("Process count must be at least 1")
 
+    if control is None:
+        control = SearchControl()
+
+    if control.is_stopped():
+        return
+
     options = build_daily_options(config)
 
+    if control.is_stopped():
+        return
+
     if not options:
-        yield from search_schedules(config, options)
+        yield from search_schedules(
+            config, options, control=control
+        )
         return
 
     if any(not day_options for day_options in options):
@@ -37,7 +51,8 @@ def generate_parallel_schedules(config, process_count=2):
                     config,
                     options,
                     branches,
-                    result_queue
+                    result_queue,
+                    control
                 )
             )
 
@@ -62,7 +77,8 @@ def generate_parallel_schedules(config, process_count=2):
                 print(f"Worker {worker_id} started (PID: {data})")
 
             elif message == "result":
-                yield data
+                if not control.is_stopped():
+                    yield data
 
             elif message == "done":
                 finished += 1
