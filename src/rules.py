@@ -34,7 +34,7 @@ def is_available(doctor, day, shift):
     return True
 
 
-def check_shift_limits(schedule, doctors):
+def check_shift_limits(schedule, doctors,complete=True):
     counts = Counter()
 
     for shifts in schedule.values():
@@ -47,7 +47,7 @@ def check_shift_limits(schedule, doctors):
         minimum = doctor.get("min_shifts", 0)
         maximum = doctor.get("max_shifts")
 
-        if counts[doctor_id] < minimum:
+        if complete and counts[doctor_id] < minimum:
             return False
 
         if maximum is not None and counts[doctor_id] > maximum:
@@ -137,7 +137,7 @@ def check_consecutive_shifts(schedule, doctors, days):
 
     return True
 
-def check_weekly_limits(schedule, doctors, days):
+def check_weekly_limits(schedule, doctors, days,complete=True):
     if not any(doctor.get("weekly_limits") for doctor in doctors):
         return True
 
@@ -170,7 +170,7 @@ def check_weekly_limits(schedule, doctors, days):
                 minimum = limit.get("min", 0)
                 maximum = limit.get("max")
 
-                if counts[shift] < minimum:
+                if complete and counts[shift] < minimum:
                     return False
 
                 if maximum is not None:
