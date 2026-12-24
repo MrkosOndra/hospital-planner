@@ -3,23 +3,15 @@
         {
             "id": 1,
             "name": "Adam",
-            "weekly_limits": {
-                "day": {
-                    "min": 1
-                }
-            }
+            "preferred_shifts": ["day"]
         },
         {
             "id": 2,
             "name": "Barbora",
-            "weekly_limits": {
-                "night": {
-                    "max": 1
-                }
-            }
+            "preferred_shifts": ["night"]
         }
     ],
-    "start_date": "2027-01-10",
+    "start_date": "2027-01-11",
     "number_of_days": 2,
     "shifts": {
         "day": 1,
