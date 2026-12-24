@@ -24,9 +24,25 @@ class SearchControl:
     def is_stopped(self):
         return self.stop_event.is_set()
 
-    def checkpoint(self):
-        while not self.stop_event.is_set():
-            if self.run_event.wait(timeout=0.1):
-                return not self.stop_event.is_set()
+    def checkpoint(self, notify=None):
+            if self.stop_event.is_set():
+                return False
 
-        return False
+            if self.run_event.is_set():
+                return True
+
+            if notify is not None:
+                notify("paused")
+
+            while not self.stop_event.is_set():
+                if self.run_event.wait(timeout=0.1):
+                    if self.stop_event.is_set():
+                        return False
+
+                    if notify is not None:
+                        notify("resumed")
+
+                    return True
+
+            return False
+

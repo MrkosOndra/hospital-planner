@@ -1,0 +1,25 @@
+{
+    "processes": 3,
+    "doctors": [
+        {
+            "id": 1,
+            "name": "Adam",
+            "preferred_shifts": ["day"]
+        },
+        {
+            "id": 2,
+            "name": "Barbora",
+            "preferred_shifts": ["night"]
+        },
+        {
+            "id": 3,
+            "name": "Cyril"
+        }
+    ],
+    "start_date": "2027-01-11",
+    "number_of_days": 8,
+    "shifts": {
+        "day": 1,
+        "night": 1
+    }
+}

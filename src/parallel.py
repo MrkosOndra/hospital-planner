@@ -7,7 +7,7 @@ from src.control import SearchControl
 
 
 def generate_parallel_schedules(
-    config, process_count=2, control=None
+    config, process_count=2, control=None, on_event=None
 ):
     if process_count < 1:
         raise ValueError("Process count must be at least 1")
@@ -66,6 +66,7 @@ def generate_parallel_schedules(
                 message, worker_id, data = result_queue.get(
                     timeout=0.5
                 )
+
             except Empty:
                 for process in workers:
                     if process.exitcode not in (None, 0):
@@ -73,11 +74,20 @@ def generate_parallel_schedules(
 
                 continue
 
+            accept_result = (
+                message == "result" and not control.is_stopped()
+            )
+
+            if on_event is not None:
+                if message != "result" or accept_result:
+                    on_event(message, worker_id, data)
+
             if message == "started":
-                print(f"Worker {worker_id} started (PID: {data})")
+                if on_event is None:
+                    print(f"Worker {worker_id} started (PID: {data})")
 
             elif message == "result":
-                if not control.is_stopped():
+                if accept_result:
                     yield data
 
             elif message == "done":

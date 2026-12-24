@@ -76,38 +76,44 @@ class TestControl(unittest.TestCase):
 
         self.assertTrue(control.is_stopped())
         self.assertFalse(control.checkpoint())
-
     def test_pause_and_resume(self):
         control, result_queue, process = self.start_worker()
+
+        message = result_queue.get(timeout=10)
+        self.assertEqual(message[0], "paused")
 
         with self.assertRaises(Empty):
             result_queue.get(timeout=0.2)
 
         control.resume()
 
+        message = result_queue.get(timeout=10)
+        self.assertEqual(message[0], "resumed")
+
         for _ in range(4):
             message = result_queue.get(timeout=10)
             self.assertEqual(message[0], "result")
 
         message = result_queue.get(timeout=10)
-
         self.assertEqual(message[0], "done")
 
         process.join(timeout=10)
         self.assertEqual(process.exitcode, 0)
+
 
     def test_stop_while_paused(self):
         control, result_queue, process = self.start_worker()
 
+        message = result_queue.get(timeout=10)
+        self.assertEqual(message[0], "paused")
+
         control.stop()
 
         message = result_queue.get(timeout=10)
-
         self.assertEqual(message[0], "done")
 
         process.join(timeout=10)
         self.assertEqual(process.exitcode, 0)
-
 
 if __name__ == "__main__":
     unittest.main()
