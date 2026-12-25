@@ -1,6 +1,7 @@
 from datetime import date
 
 from src.calendar_utils import WEEKDAYS
+from src.modes import med_get_search_mode
 
 
 def require_integer(value, field, minimum=0):
@@ -42,6 +43,8 @@ def validate_config(config):
         raise ValueError("Configuration must be a JSON object")
 
     require_integer(config.get("processes", 2), "processes", 1)
+
+    med_get_search_mode(config)
 
     doctors = config.get("doctors")
 

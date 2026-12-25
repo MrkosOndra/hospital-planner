@@ -1,5 +1,7 @@
 {
     "processes": 3,
+    "mode": "UNLIMITED",
+    "timeout_seconds": 30,
     "doctors": [
         {
             "id": 1,
