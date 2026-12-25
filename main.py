@@ -4,11 +4,20 @@ from src.logging_utils import create_logger, close_logger
 
 
 def main():
-    config = load_config("config/stress_test.json")
+    try:
+        config = load_config("config/stress_test.json")
+
+    except (OSError, ValueError, OverflowError) as error:
+        print(f"Configuration error: {error}")
+        return
+
     logger, log_path = create_logger()
+
     controller = PlannerController(config, logger)
-    logger.info('Application started')
-    print(f'Log file: {log_path}')
+
+    logger.info("Application started")
+
+    print(f"Log file: {log_path}")
 
     try:
         while True:
@@ -60,6 +69,7 @@ def main():
 
                 if status["error"]:
                     print(f"Error: {status['error']}")
+
             elif choice == "3":
                 controller.pause()
 
@@ -105,7 +115,7 @@ def main():
 
     finally:
         controller.stop()
-        logger.info('Application closed')
+        logger.info("Application closed")
         close_logger(logger)
 
 
