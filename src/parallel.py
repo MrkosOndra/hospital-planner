@@ -18,7 +18,7 @@ def generate_parallel_schedules(
     if control.is_stopped():
         return
 
-    options = build_daily_options(config)
+    options = build_daily_options(config, control)
 
     if control.is_stopped():
         return
@@ -42,6 +42,9 @@ def generate_parallel_schedules(
 
     try:
         for index in range(worker_count):
+            if control.is_stopped():
+                break
+
             branches = options[0][index::worker_count]
 
             process = context.Process(
@@ -61,7 +64,7 @@ def generate_parallel_schedules(
 
         finished = 0
 
-        while finished < worker_count:
+        while finished < len(workers):
             try:
                 message, worker_id, data = result_queue.get(
                     timeout=0.5

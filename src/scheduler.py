@@ -11,7 +11,7 @@ from src.rules import (
 )
 
 
-def build_daily_options(config):
+def build_daily_options(config, control=None):
     doctors = config["doctors"]
     days = config["days"]
     rules = config.get("rules", {})
@@ -21,6 +21,9 @@ def build_daily_options(config):
     options_by_day = []
 
     for day in days:
+        if control is not None and not control.checkpoint():
+            return []
+
         daily_options = []
 
         day_count, night_count = get_shift_counts(config, day)
@@ -37,6 +40,9 @@ def build_daily_options(config):
 
         for day_shift in combinations(day_doctors, day_count):
 
+            if control is not None and not control.checkpoint():
+                return []
+
             if not check_qualifications(
                 day_shift, doctors, qualifications.get("day", {})
             ):
@@ -51,6 +57,9 @@ def build_daily_options(config):
             ]
 
             for night_shift in combinations(remaining, night_count):
+
+                if control is not None and not control.checkpoint():
+                    return []
 
                 if not check_qualifications(
                     night_shift, doctors, qualifications.get("night", {})
