@@ -1,10 +1,14 @@
 from src.config import load_config
 from src.controller import PlannerController
+from src.logging_utils import create_logger, close_logger
 
 
 def main():
     config = load_config("config/stress_test.json")
-    controller = PlannerController(config)
+    logger, log_path = create_logger()
+    controller = PlannerController(config, logger)
+    logger.info('Application started')
+    print(f'Log file: {log_path}')
 
     try:
         while True:
@@ -101,6 +105,8 @@ def main():
 
     finally:
         controller.stop()
+        logger.info('Application closed')
+        close_logger(logger)
 
 
 if __name__ == "__main__":
