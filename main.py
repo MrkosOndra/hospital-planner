@@ -4,6 +4,7 @@ from multiprocessing import freeze_support
 from src.controller import PlannerController
 from src.logging_utils import create_logger, close_logger
 from src.config_menu import med_choose_config, med_edit_settings
+from src.diagnostics import med_show_diagnostics
 
 
 def dem_format_mode(status):
@@ -189,6 +190,7 @@ def main():
                 print("8. Exit")
                 print("9. Load configuration")
                 print("10. Change generation settings")
+                print("11. Analyze configuration")
 
                 waiting_for_input.set()
 
@@ -272,6 +274,9 @@ def main():
                         print("Settings successfully updated.")
                     else:
                         print("Generation is still active.")
+
+            elif choice == "11":
+                med_show_diagnostics(config)
 
             else:
                 print(f"Invalid option: {choice!r}")

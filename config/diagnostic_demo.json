@@ -1,0 +1,33 @@
+{
+    "processes": 2,
+    "mode": "UNLIMITED",
+    "start_date": "2027-01-11",
+    "number_of_days": 2,
+    "doctors": [
+        {
+            "id": 1,
+            "name": "Adam",
+            "qualifications": ["surgery"],
+            "unavailable_days": ["Monday"]
+        },
+        {
+            "id": 2,
+            "name": "Barbora"
+        },
+        {
+            "id": 3,
+            "name": "Cyril"
+        }
+    ],
+    "shifts": {
+        "day": 2,
+        "night": 1
+    },
+    "rules": {
+        "required_qualifications": {
+            "day": {
+                "surgery": 1
+            }
+        }
+    }
+}
