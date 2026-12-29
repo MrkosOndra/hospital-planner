@@ -1,9 +1,9 @@
 from threading import Thread, Event, Lock
 from multiprocessing import freeze_support
 
-from src.config import load_config
 from src.controller import PlannerController
 from src.logging_utils import create_logger, close_logger
+from src.config_menu import med_choose_config, med_edit_settings
 
 
 def dem_format_mode(status):
@@ -58,8 +58,6 @@ def dem_watch_progress(
 
             if status["error"]:
                 print(f"Error: {status['error']}")
-
-            print("Select option: ", end="", flush=True)
 
 
 def dem_show_status(controller):
@@ -121,17 +119,22 @@ def med_show_best_schedule(controller, config):
 
 def main():
     try:
-        config = load_config("config/stress_test.json")
+        selected = med_choose_config()
 
-    except (OSError, ValueError, OverflowError) as error:
-        print(f"Configuration error: {error}")
+    except (KeyboardInterrupt, EOFError):
         return
+
+    if selected is None:
+        return
+
+    config, config_path = selected
 
     logger, log_path = create_logger()
 
     controller = PlannerController(config, logger)
 
     logger.info("Application started")
+    logger.info("Configuration loaded: %s", config_path)
 
     print(f"Log file: {log_path}")
 
@@ -154,11 +157,18 @@ def main():
     try:
         while True:
             with output_lock:
-                print("\n" + "=" * 40)
-                print("       HOSPITAL SHIFT PLANNER")
-                print("=" * 40)
+                print("\n" + "=" * 44)
+                print("         HOSPITAL SHIFT PLANNER")
+                print("=" * 44)
 
                 status = controller.get_status()
+
+                print(f"Configuration: {config_path.name}")
+                print(f"Doctors: {len(config['doctors'])}")
+                print(f"Planning days: {len(config['days'])}")
+                print(f"Processes: {config.get('processes', 2)}")
+
+                print("-" * 44)
 
                 print(f"Status: {status['state']}")
                 print(f"Mode: {dem_format_mode(status)}")
@@ -168,7 +178,7 @@ def main():
                 if status["finish_reason"] is not None:
                     print(f"Reason: {status['finish_reason']}")
 
-                print("-" * 40)
+                print("-" * 44)
                 print("1. Start generation")
                 print("2. Show status")
                 print("3. Pause")
@@ -177,6 +187,8 @@ def main():
                 print("6. Stop")
                 print("7. Show best schedule")
                 print("8. Exit")
+                print("9. Load configuration")
+                print("10. Change generation settings")
 
                 waiting_for_input.set()
 
@@ -215,8 +227,54 @@ def main():
             elif choice == "8":
                 break
 
+            elif choice == "9":
+                status = controller.get_status()
+
+                if status["state"] in [
+                    "RUNNING", "PAUSED", "STOPPING"
+                ]:
+                    print("Stop generation before changing configuration.")
+                    continue
+
+                selected = med_choose_config()
+
+                if selected is not None:
+                    new_config, new_path = selected
+
+                    if controller.med_set_config(new_config):
+                        config = new_config
+                        config_path = new_path
+
+                        logger.info(
+                            "Configuration loaded: %s",
+                            config_path
+                        )
+
+                        print("Configuration successfully changed.")
+
+                    else:
+                        print("Generation is still active.")
+
+            elif choice == "10":
+                status = controller.get_status()
+
+                if status["state"] in [
+                    "RUNNING", "PAUSED", "STOPPING"
+                ]:
+                    print("Stop generation before changing settings.")
+                    continue
+
+                updated = med_edit_settings(config)
+
+                if updated is not None:
+                    if controller.med_set_config(updated):
+                        config = updated
+                        print("Settings successfully updated.")
+                    else:
+                        print("Generation is still active.")
+
             else:
-                print("Invalid option.")
+                print(f"Invalid option: {choice!r}")
 
     except (KeyboardInterrupt, EOFError):
         print("\nClosing application...")

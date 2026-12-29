@@ -6,6 +6,7 @@ from src.control import SearchControl
 from src.parallel import generate_parallel_schedules
 from src.preferences import calculate_preference_score
 from src.modes import med_get_search_mode
+from src.validation import validate_config
 
 
 class PlannerController:
@@ -132,6 +133,43 @@ class PlannerController:
                 if timer.is_alive():
                     timer.join()
 
+    def med_set_config(self, config):
+        validate_config(config)
+
+        mode, mode_value = med_get_search_mode(config)
+
+        with self.lock:
+            if self.thread is not None and self.thread.is_alive():
+                return False
+
+            self.config = config
+
+            self.thread = None
+            self.control = None
+
+            self.state = "IDLE"
+            self.count = 0
+            self.best_score = None
+            self.best_schedule = None
+            self.error = None
+            self.workers = {}
+
+            self.mode = mode
+            self.mode_value = mode_value
+            self.finish_reason = None
+
+            self.started_at = None
+            self.ended_at = None
+
+            self._log(
+                "Configuration updated: processes=%s, mode=%s, value=%s",
+                config.get("processes", 2),
+                mode,
+                mode_value
+            )
+
+            return True
+
     def start(self):
         with self.lock:
             if self.thread is not None and self.thread.is_alive():
@@ -176,7 +214,6 @@ class PlannerController:
             self.state = "PAUSED"
 
             self._log("Pause requested")
-
             return True
 
     def resume(self):
@@ -188,7 +225,6 @@ class PlannerController:
             self.state = "RUNNING"
 
             self._log("Resume requested")
-
             return True
 
     def stop(self):
