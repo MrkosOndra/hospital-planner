@@ -9,7 +9,7 @@ from src.modes import med_get_search_mode
 from src.validation import validate_config
 
 
-class PlannerController:
+class hospitalOctopus:
 
     def __init__(self, config, logger=None):
         self.config = config
@@ -20,7 +20,7 @@ class PlannerController:
         self.control = None
 
         self.state = "IDLE"
-        self.count = 0
+        self.nocturnalCounter = 0
         self.best_score = None
         self.best_schedule = None
         self.error = None
@@ -32,6 +32,14 @@ class PlannerController:
         self.started_at = None
         self.ended_at = None
         self.run_id = 0
+
+    @property
+    def count(self):
+        return self.nocturnalCounter
+
+    @count.setter
+    def count(self, value):
+        self.nocturnalCounter = value
 
     def _log(self, message, *args):
         if self.logger is not None:
@@ -78,11 +86,11 @@ class PlannerController:
                     with self.lock:
                         if (
                             self.mode == "LIMIT"
-                            and self.count >= self.mode_value
+                            and self.nocturnalCounter >= self.mode_value
                         ):
                             continue
 
-                        self.count += 1
+                        self.nocturnalCounter += 1
 
                         if self.best_score is None or score > self.best_score:
                             self.best_score = score
@@ -90,7 +98,7 @@ class PlannerController:
 
                         if (
                             self.mode == "LIMIT"
-                            and self.count >= self.mode_value
+                            and self.nocturnalCounter >= self.mode_value
                             and self.finish_reason is None
                         ):
                             self._request_stop_locked("LIMIT")
@@ -112,7 +120,7 @@ class PlannerController:
                 self._log(
                     "Generation ended: state=%s, results=%s, reason=%s",
                     self.state,
-                    self.count,
+                    self.nocturnalCounter,
                     self.finish_reason
                 )
 
@@ -148,7 +156,7 @@ class PlannerController:
             self.control = None
 
             self.state = "IDLE"
-            self.count = 0
+            self.nocturnalCounter = 0
             self.best_score = None
             self.best_schedule = None
             self.error = None
@@ -170,7 +178,7 @@ class PlannerController:
 
             return True
 
-    def start(self):
+    def med_start(self):
         with self.lock:
             if self.thread is not None and self.thread.is_alive():
                 return False
@@ -180,7 +188,7 @@ class PlannerController:
             )
 
             self.control = SearchControl()
-            self.count = 0
+            self.nocturnalCounter = 0
             self.best_score = None
             self.best_schedule = None
             self.error = None
@@ -205,7 +213,7 @@ class PlannerController:
 
             return True
 
-    def pause(self):
+    def med_pause(self):
         with self.lock:
             if self.state != "RUNNING":
                 return False
@@ -216,7 +224,7 @@ class PlannerController:
             self._log("Pause requested")
             return True
 
-    def resume(self):
+    def med_resume(self):
         with self.lock:
             if self.state != "PAUSED":
                 return False
@@ -227,7 +235,7 @@ class PlannerController:
             self._log("Resume requested")
             return True
 
-    def stop(self):
+    def med_stop(self):
         with self.lock:
             thread = self.thread
 
@@ -243,13 +251,13 @@ class PlannerController:
 
         return active
 
-    def restart(self):
+    def med_restart(self):
         self._log("Restart requested")
 
         self.stop()
         return self.start()
 
-    def _on_worker_event(self, message, worker_id, data):
+    def dem_on_worker_event(self, message, worker_id, data):
         with self.lock:
             if message in ["launching", "started"]:
                 state = (
@@ -325,7 +333,7 @@ class PlannerController:
                         data
                     )
 
-    def get_status(self):
+    def dem_get_status(self):
         with self.lock:
             elapsed = 0
 
@@ -340,7 +348,7 @@ class PlannerController:
 
             return {
                 "state": self.state,
-                "count": self.count,
+                "count": self.nocturnalCounter,
                 "best_score": self.best_score,
                 "best_schedule": self.best_schedule,
                 "error": self.error,
@@ -354,3 +362,15 @@ class PlannerController:
                     for worker_id, info in self.workers.items()
                 }
             }
+
+
+    start = med_start
+    pause = med_pause
+    resume = med_resume
+    stop = med_stop
+    restart = med_restart
+    get_status = dem_get_status
+    _on_worker_event = dem_on_worker_event
+
+
+PlannerController = hospitalOctopus

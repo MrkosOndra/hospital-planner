@@ -1,21 +1,51 @@
 {
-    "processes": 2,
+    "processes": 3,
+    "mode": "LIMIT",
+    "limit": 10,
+    "start_date": "2027-01-11",
+    "number_of_days": 7,
     "doctors": [
         {
             "id": 1,
             "name": "Adam",
+            "unavailable_days": ["Monday", "Wednesday"],
             "preferred_shifts": ["day"]
         },
         {
             "id": 2,
             "name": "Barbora",
-            "preferred_shifts": ["night"]
+            "unavailable_days": ["Saturday", "Sunday"]
+        },
+        {
+            "id": 3,
+            "name": "Cyril",
+            "allowed_shifts": ["night"]
+        },
+        {
+            "id": 4,
+            "name": "David",
+            "weekly_limits": {
+                "total": {
+                    "min": 2
+                }
+            }
+        },
+        {
+            "id": 5,
+            "name": "Eva",
+            "weekly_limits": {
+                "total": {
+                    "max": 3
+                }
+            },
+            "preferred_shifts": ["day"]
         }
     ],
-    "start_date": "2027-01-11",
-    "number_of_days": 2,
     "shifts": {
         "day": 1,
         "night": 1
+    },
+    "rules": {
+        "no_day_after_night": true
     }
 }

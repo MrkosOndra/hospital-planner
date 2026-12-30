@@ -1,10 +1,16 @@
+from multiprocessing import freeze_support
+
+# Frozen worker processes must enter multiprocessing before loading the GUI.
+if __name__ == "__main__":
+    freeze_support()
+
+import sys
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 from copy import deepcopy
 from threading import Thread
 from queue import Queue, Empty
-from multiprocessing import freeze_support
 
 from src.config import load_config
 from src.controller import PlannerController
@@ -52,6 +58,13 @@ REASONS = {
 }
 
 ACTIVE_STATES = ("RUNNING", "PAUSED", "STOPPING")
+
+
+def med_app_directory():
+    # Keep editable configurations and logs next to the executable.
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
 
 
 def dem_state_view(status):
@@ -106,8 +119,9 @@ class HospitalApp:
         self.last_schedule = None
         self.last_workers = None
 
-        self.config_dir = Path(__file__).resolve().parent / "config"
-        self.logger, self.log_path = create_logger()
+        base_dir = med_app_directory()
+        self.config_dir = base_dir / "config"
+        self.logger, self.log_path = create_logger(base_dir / "logs")
         self.logger.info("Graphical application started")
 
         root.title("Hospital Shift Planner")
@@ -454,7 +468,6 @@ class HospitalApp:
     def med_start(self):
         if self.config is None or self.pending or self.closing:
             return
-
         try:
             config = deepcopy(self.config)
             config["processes"] = self.med_positive_integer(
@@ -673,7 +686,6 @@ class HospitalApp:
 
 
 if __name__ == "__main__":
-    freeze_support()
     root = tk.Tk()
     HospitalApp(root)
     root.mainloop()
